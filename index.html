@@ -3,124 +3,166 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Image to Text Converter (OCR)</title>
-    <!-- Tesseract.js CDN -->
+    <title>Smart OCR - ছবি ও ক্যামেরা থেকে লেখা কপি</title>
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
     <style>
+        * { box-sizing: border-box; }
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: #f4f7f6;
+            background-color: #eef2f5;
             display: flex;
             justify-content: center;
             align-items: center;
             min-height: 100vh;
             margin: 0;
-            padding: 20px;
+            padding: 15px;
         }
         .container {
             background: #ffffff;
-            padding: 30px;
-            border-radius: 12px;
-            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            padding: 25px;
+            border-radius: 14px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
             max-width: 600px;
             width: 100%;
             text-align: center;
         }
         h2 {
-            color: #333;
-            margin-bottom: 20px;
+            color: #1a202c;
+            margin-top: 0;
+            margin-bottom: 18px;
+            font-size: 22px;
         }
         .controls {
-            margin-bottom: 20px;
             display: flex;
             flex-direction: column;
             gap: 12px;
-            align-items: center;
+            margin-bottom: 15px;
         }
-        input[type="file"], select, button {
-            padding: 10px 15px;
+        select {
+            padding: 12px;
             font-size: 16px;
-            border-radius: 6px;
-            border: 1px solid #ccc;
+            border-radius: 8px;
+            border: 1px solid #cbd5e0;
+            background: #f8fafc;
             width: 100%;
-            max-width: 350px;
         }
-        button {
-            background-color: #007bff;
-            color: white;
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .btn {
+            flex: 1;
+            min-width: 140px;
+            padding: 12px 15px;
+            font-size: 15px;
+            border-radius: 8px;
             border: none;
             cursor: pointer;
-            font-weight: bold;
-            transition: background 0.3s;
+            font-weight: 600;
+            color: white;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
         }
-        button:hover {
-            background-color: #0056b3;
+        .btn-upload { background-color: #2563eb; }
+        .btn-upload:hover { background-color: #1d4ed8; }
+        .btn-camera { background-color: #7c3aed; }
+        .btn-camera:hover { background-color: #6d28d9; }
+        .btn-capture { background-color: #dc2626; width: 100%; margin-top: 10px; }
+        .btn-scan { background-color: #0284c7; width: 100%; }
+        .btn-copy { background-color: #16a34a; width: 100%; font-size: 16px; }
+        .btn-copy:hover { background-color: #15803d; }
+        .btn:disabled { background-color: #94a3b8; cursor: not-allowed; }
+
+        #cameraBox {
+            display: none;
+            margin: 15px 0;
+            background: #000;
+            padding: 10px;
+            border-radius: 10px;
         }
-        button:disabled {
-            background-color: #cccccc;
-            cursor: not-allowed;
+        video {
+            width: 100%;
+            max-height: 300px;
+            border-radius: 6px;
         }
         #preview {
             max-width: 100%;
-            max-height: 250px;
-            margin-top: 15px;
+            max-height: 260px;
+            margin-top: 12px;
             border-radius: 8px;
             display: none;
-            border: 1px solid #ddd;
+            border: 2px solid #e2e8f0;
         }
         #status {
-            margin: 15px 0;
-            font-weight: bold;
-            color: #555;
+            margin: 14px 0;
+            font-weight: 600;
+            color: #d97706;
+            min-height: 22px;
+            font-size: 15px;
         }
         textarea {
             width: 100%;
-            height: 180px;
+            height: 190px;
             padding: 12px;
             border-radius: 8px;
-            border: 1px solid #ccc;
+            border: 1.5px solid #cbd5e0;
             font-size: 15px;
             resize: vertical;
-            box-sizing: border-box;
-            margin-bottom: 10px;
+            margin-bottom: 12px;
+            line-height: 1.5;
         }
-        .copy-btn {
-            background-color: #28a745;
-        }
-        .copy-btn:hover {
-            background-color: #218838;
-        }
+        input[type="file"] { display: none; }
     </style>
 </head>
 <body>
 
 <div class="container">
-    <h2>ছবি থেকে লেখা কপি করুন (OCR)</h2>
+    <h2>ছবি ও ক্যামেরা থেকে লেখা কপি করুন</h2>
     
     <div class="controls">
-        <!-- ভাষা নির্বাচন -->
         <select id="language">
-            <option value="eng">English (ইংরেজি)</option>
-            <option value="ben">Bengali (বাংলা)</option>
-            <option value="eng+ben">English + Bengali (উভয়)</option>
+            <option value="eng+ben" selected>English + Bengali (বাংলা ও ইংরেজি উভয়)</option>
+            <option value="ben">শুধুমাত্র বাংলা (Bengali)</option>
+            <option value="eng">শুধুমাত্র ইংরেজি (English)</option>
         </select>
 
-        <!-- ছবি আপলোড বা ক্যামেরা দিয়ে স্ক্যান -->
-        <input type="file" id="imageInput" accept="image/*" capture="environment">
-        
-        <button id="extractBtn" onclick="extractText()">টেক্সট বের করুন</button>
+        <div class="btn-group">
+            <!-- গ্যালারি থেকে ফাইল আপলোড -->
+            <button class="btn btn-upload" onclick="document.getElementById('imageInput').click()">
+                📁 ছবি আপলোড করুন
+            </button>
+            <input type="file" id="imageInput" accept="image/*">
+
+            <!-- সরাসরি ক্যামেরা চালু -->
+            <button class="btn btn-camera" onclick="startCamera()">
+                📷 ক্যামেরা চালু করুন
+            </button>
+        </div>
+
+        <!-- লাইভ ক্যামেরা ভিউ -->
+        <div id="cameraBox">
+            <video id="video" autoplay playsinline></video>
+            <button class="btn btn-capture" onclick="capturePhoto()">📸 ছবি তুলুন ও স্ক্যান করুন</button>
+        </div>
+
+        <button id="extractBtn" class="btn btn-scan" onclick="processAndExtract()">🔍 আবার স্ক্যান করুন</button>
     </div>
 
     <!-- ছবির প্রিভিউ -->
-    <img id="preview" alt="Uploaded Image">
+    <img id="preview" alt="Preview">
+    <canvas id="canvas" style="display:none;"></canvas>
 
     <!-- প্রোগ্রেস স্ট্যাটাস -->
-    <div id="status"></div>
+    <div id="status">ছবি আপলোড করুন অথবা ক্যামেরা চালু করুন</div>
 
-    <!-- আউটপুট টেক্সট বক্স -->
-    <textarea id="outputText" placeholder="ছবির লেখা এখানে দেখা যাবে..."></textarea>
+    <!-- আউটপুট টেক্সট -->
+    <textarea id="outputText" placeholder="স্ক্যান করার পর লেখা এখানে চলে আসবে..."></textarea>
     
-    <button class="copy-btn" onclick="copyText()">টেক্সট কপি করুন</button>
+    <button class="btn btn-copy" onclick="copyText()">📋 টেক্সট কপি করুন</button>
 </div>
 
 <script>
@@ -129,65 +171,137 @@
     const statusText = document.getElementById('status');
     const outputText = document.getElementById('outputText');
     const extractBtn = document.getElementById('extractBtn');
+    const cameraBox = document.getElementById('cameraBox');
+    const video = document.getElementById('video');
+    const canvas = document.getElementById('canvas');
+    let stream = null;
+    let currentImageSource = null;
 
-    // ছবি সিলেক্ট করলে প্রিভিউ দেখানো
+    // গ্যালারি থেকে ছবি সিলেক্ট করলে
     imageInput.addEventListener('change', function() {
         const file = this.files[0];
         if (file) {
+            stopCamera();
             const reader = new FileReader();
             reader.onload = function(e) {
-                preview.src = e.target.result;
+                currentImageSource = e.target.result;
+                preview.src = currentImageSource;
                 preview.style.display = 'inline-block';
-            }
+                processAndExtract(); // ছবি দেওয়ার সাথে সাথে অটো স্ক্যান শুরু হবে
+            };
             reader.readAsDataURL(file);
         }
     });
 
-    // ছবি থেকে লেখা বের করার ফাংশন
-    async function extractText() {
-        const file = imageInput.files[0];
-        if (!file) {
-            alert("দয়া করে আগে একটি ছবি সিলেক্ট করুন বা তুলুন!");
+    // ক্যামেরা চালু করা
+    async function startCamera() {
+        try {
+            stream = await navigator.mediaDevices.getUserMedia({
+                video: { facingMode: "environment" } // পেছনের ক্যামেরা চালু হবে
+            });
+            video.srcObject = stream;
+            cameraBox.style.display = 'block';
+            preview.style.display = 'none';
+            statusText.innerText = "ক্যামেরার সামনে কার্ড বা লেখা ধরে ছবি তুলুন";
+        } catch (err) {
+            alert("ক্যামেরা চালু করা যায়নি! ব্রাউজারে ক্যামেরা পারমিশন দিন অথবা ছবি আপলোড করুন।");
+            console.error(err);
+        }
+    }
+
+    // ক্যামেরা বন্ধ করা
+    function stopCamera() {
+        if (stream) {
+            stream.getTracks().forEach(track => track.stop());
+            stream = null;
+        }
+        cameraBox.style.display = 'none';
+    }
+
+    // ক্যামেরা দিয়ে ছবি তোলা
+    function capturePhoto() {
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+        
+        currentImageSource = canvas.toDataURL('image/png');
+        preview.src = currentImageSource;
+        preview.style.display = 'inline-block';
+        stopCamera();
+        processAndExtract(); // ছবি তোলার সাথে সাথে অটো স্ক্যান
+    }
+
+    // ছবি পরিষ্কার (Grayscale + Contrast) করে OCR চালানো
+    async function processAndExtract() {
+        if (!currentImageSource) {
+            alert("আগে একটি ছবি আপলোড করুন বা ক্যামেরা দিয়ে তুলুন!");
             return;
         }
 
         const lang = document.getElementById('language').value;
         extractBtn.disabled = true;
         outputText.value = "";
-        statusText.innerText = "প্রসেসিং শুরু হচ্ছে... প্রথমবার একটু সময় লাগতে পারে।";
+        statusText.style.color = "#d97706";
+        statusText.innerText = "ছবি পরিষ্কার করে স্ক্যান শুরু হচ্ছে... অপেক্ষা করুন";
 
-        try {
-            const worker = await Tesseract.createWorker(lang, 1, {
-                logger: m => {
-                    if (m.status === 'recognizing text') {
-                        statusText.innerText = `স্ক্যান হচ্ছে: ${Math.round(m.progress * 100)}%`;
-                    } else {
-                        statusText.innerText = `অপেক্ষা করুন (${m.status})...`;
+        const img = new Image();
+        img.src = currentImageSource;
+        img.onload = async function() {
+            // লেখা স্পষ্ট করার জন্য ক্যানভাসে প্রি-প্রসেসিং
+            const scale = Math.max(1, 1200 / img.width); // ছোট ছবি হলে বড় করে নেবে
+            canvas.width = img.width * scale;
+            canvas.height = img.height * scale;
+            const ctx = canvas.getContext('2d');
+            
+            // সাদা-কালো এবং কনট্রাস্ট বাড়ানো যাতে NID জলছাপ কমে যায়
+            ctx.filter = 'grayscale(100%) contrast(150%) brightness(105%)';
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            const processedDataUrl = canvas.toDataURL('image/png');
+
+            try {
+                const worker = await Tesseract.createWorker(lang, 1, {
+                    logger: m => {
+                        if (m.status === 'recognizing text') {
+                            statusText.innerText = `স্ক্যান হচ্ছে: ${Math.round(m.progress * 100)}%`;
+                        } else {
+                            statusText.innerText = `ভাষা লোড হচ্ছে... একটু অপেক্ষা করুন`;
+                        }
                     }
-                }
-            });
+                });
 
-            const ret = await worker.recognize(file);
-            outputText.value = ret.data.text;
-            statusText.innerText = "সম্পন্ন হয়েছে!";
-            await worker.terminate();
-        } catch (error) {
-            console.error(error);
-            statusText.innerText = "দুঃখিত, কোনো সমস্যা হয়েছে। আবার চেষ্টা করুন।";
-        } finally {
-            extractBtn.disabled = false;
-        }
+                const ret = await worker.recognize(processedDataUrl);
+                const extracted = ret.data.text.trim();
+                
+                if (extracted) {
+                    outputText.value = extracted;
+                    statusText.style.color = "#16a34a";
+                    statusText.innerText = "✅ স্ক্যান সম্পন্ন! এখন কপি বাটনে ক্লিক করুন।";
+                } else {
+                    statusText.style.color = "#dc2626";
+                    statusText.innerText = "❌ কোনো লেখা পাওয়া যায়নি। ছবিটি ক্রপ (Crop) করে পরিষ্কারভাবে দিন।";
+                }
+                await worker.terminate();
+            } catch (error) {
+                console.error(error);
+                statusText.style.color = "#dc2626";
+                statusText.innerText = "সমস্যা হয়েছে! ইন্টারনেট সংযোগ চেক করে আবার চেষ্টা করুন।";
+            } finally {
+                extractBtn.disabled = false;
+            }
+        };
     }
 
     // লেখা কপি করার ফাংশন
     function copyText() {
-        if (!outputText.value) {
-            alert("কপি করার মতো কোনো টেক্সট নেই!");
+        if (!outputText.value.trim()) {
+            alert("কপি করার মতো কোনো টেক্সট নেই! আগে স্ক্যান শেষ হতে দিন।");
             return;
         }
         outputText.select();
         navigator.clipboard.writeText(outputText.value);
-        alert("টেক্সট কপি করা হয়েছে!");
+        statusText.style.color = "#2563eb";
+        statusText.innerText = "📋 লেখা কপি হয়ে গেছে!";
     }
 </script>
 
