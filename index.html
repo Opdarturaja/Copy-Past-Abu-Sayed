@@ -60,7 +60,6 @@
             margin-top: 2px;
         }
 
-        /* API Key সেকশন */
         .api-bar {
             background: var(--box-bg);
             border: 1px solid var(--border);
@@ -118,7 +117,6 @@
             cursor: pointer;
         }
 
-        /* আপলোড ও ক্যামেরা বাটন */
         .action-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -306,13 +304,11 @@
         <p>নির্ভুল স্ক্যান • মূল তথ্য অটো-কপি • পিতা-মাতার নাম অনুবাদ</p>
     </div>
 
-    <!-- API Key ইনপুট -->
     <div class="api-bar" id="apiBar">
         <input type="password" id="apiKeyInput" placeholder="এখানে আপনার কপি করা Gemini API Key পেস্ট করুন">
         <button class="api-save-btn" onclick="saveKey()">Save</button>
     </div>
 
-    <!-- API Key সেভ থাকলে এটি দেখাবে -->
     <div class="api-saved-tag" id="apiSavedTag">
         <span>✅ API Key সেভ করা আছে (স্ক্যানের জন্য প্রস্তুত)</span>
         <button class="api-change-btn" onclick="editKey()">পরিবর্তন</button>
@@ -329,7 +325,6 @@
         </button>
     </div>
 
-    <!-- লাইভ ক্যামেরা -->
     <div id="cameraBox">
         <video id="video" autoplay playsinline></video>
         <button class="btn btn-capture" onclick="capturePhoto()">📸 ছবি তুলুন ও স্ক্যান করুন</button>
@@ -381,7 +376,7 @@
         </div>
     </div>
 
-    <!-- পিতা ও মাতার নাম (অটো-কপি হবে না, শুধু Copy বাটনে চাপলেই কপি হবে) -->
+    <!-- পিতা ও মাতার নাম (অটো-কপি হবে না) -->
     <div class="section-head">
         <span class="section-title">পিতা ও মাতার নাম (ইংরেজি অনুবাদসহ)</span>
         <span class="badge-manual">🔒 অটো-কপি বন্ধ (Copy বাটনে চাপুন)</span>
@@ -433,7 +428,6 @@
     const canvas = document.getElementById('canvas');
     let stream = null;
 
-    // পেজ লোড হলে সেভ করা API Key চেক করা
     window.onload = () => {
         const saved = localStorage.getItem('gemini_nid_key');
         if (saved) {
@@ -462,7 +456,6 @@
         apiKeyInput.focus();
     }
 
-    // গ্যালারি থেকে ছবি আপলোড
     imageInput.addEventListener('change', function() {
         const file = this.files[0];
         if (file) {
@@ -478,7 +471,6 @@
         }
     });
 
-    // ক্যামেরা চালু
     async function startCamera() {
         try {
             stream = await navigator.mediaDevices.getUserMedia({
@@ -502,7 +494,6 @@
         cameraBox.style.display = 'none';
     }
 
-    // ক্যামেরা দিয়ে ছবি তোলা
     function capturePhoto() {
         canvas.width = video.videoWidth;
         canvas.height = video.videoHeight;
@@ -515,7 +506,6 @@
         extractNIDWithAI(base64, 'image/jpeg');
     }
 
-    // Gemini AI দিয়ে নির্ভুলভাবে সব তথ্য বের করা ও অনুবাদ করা
     async function extractNIDWithAI(base64Data, mimeType) {
         const apiKey = localStorage.getItem('gemini_nid_key') || apiKeyInput.value.trim();
         if (!apiKey) {
@@ -546,7 +536,7 @@
         }`;
 
         try {
-            const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`, {
+            const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${apiKey}`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -579,7 +569,6 @@
             document.getElementById('motherBn').value = data.mother_bn || "";
             document.getElementById('motherEn').value = data.mother_en || "";
 
-            // শুধুমাত্র মূল ৪টি তথ্য অটো-কপি করা (পিতা ও মাতার অনুবাদ অটো-কপি হবে না)
             const autoCopyLines = [];
             if (data.name_bn) autoCopyLines.push(`নাম: ${data.name_bn}`);
             if (data.name_en) autoCopyLines.push(`Name: ${data.name_en}`);
@@ -601,7 +590,6 @@
         }
     }
 
-    // ম্যানুয়াল কপি বাটন (পিতা-মাতার অনুবাদসহ যেকোনো বক্সের জন্য)
     function manualCopy(id, btn) {
         const val = document.getElementById(id).value.trim();
         if (!val) {
