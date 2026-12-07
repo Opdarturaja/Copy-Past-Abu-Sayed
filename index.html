@@ -3,213 +3,387 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Smart OCR - ছবি ও ক্যামেরা থেকে লেখা কপি</title>
+    <title>Smart NID Scanner - API ছাড়া</title>
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
-        * { box-sizing: border-box; }
+        :root {
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --secondary: #0ea5e9;
+            --success: #10b981;
+            --bg-gradient: linear-gradient(135deg, #e0e7ff 0%, #f3e8ff 50%, #e0f2fe 100%);
+            --card-bg: rgba(255, 255, 255, 0.95);
+            --text-dark: #1e293b;
+            --text-muted: #64748b;
+            --border: #cbd5e1;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: #eef2f5;
-            display: flex;
-            justify-content: center;
-            align-items: center;
+            font-family: 'Hind Siliguri', 'Inter', sans-serif;
+            background: var(--bg-gradient);
             min-height: 100vh;
-            margin: 0;
-            padding: 15px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 20px 15px;
+            color: var(--text-dark);
         }
+
         .container {
-            background: #ffffff;
-            padding: 25px;
-            border-radius: 14px;
-            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
-            max-width: 600px;
+            background: var(--card-bg);
+            backdrop-filter: blur(10px);
             width: 100%;
+            max-width: 540px;
+            border-radius: 20px;
+            padding: 28px 24px;
+            box-shadow: 0 20px 40px rgba(15, 23, 42, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+        }
+
+        .header {
             text-align: center;
+            margin-bottom: 22px;
         }
-        h2 {
-            color: #1a202c;
-            margin-top: 0;
-            margin-bottom: 18px;
-            font-size: 22px;
+
+        .header h1 {
+            font-size: 24px;
+            font-weight: 700;
+            background: linear-gradient(to right, #4f46e5, #9333ea);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 4px;
         }
-        .controls {
-            display: flex;
-            flex-direction: column;
+
+        .header p {
+            font-size: 14px;
+            color: var(--text-muted);
+        }
+
+        .action-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
             gap: 12px;
-            margin-bottom: 15px;
+            margin-bottom: 16px;
         }
-        select {
-            padding: 12px;
-            font-size: 16px;
-            border-radius: 8px;
-            border: 1px solid #cbd5e0;
-            background: #f8fafc;
-            width: 100%;
-        }
-        .btn-group {
-            display: flex;
-            gap: 10px;
-            flex-wrap: wrap;
-        }
+
         .btn {
-            flex: 1;
-            min-width: 140px;
-            padding: 12px 15px;
-            font-size: 15px;
-            border-radius: 8px;
             border: none;
-            cursor: pointer;
+            padding: 13px 16px;
+            border-radius: 12px;
+            font-size: 15px;
             font-weight: 600;
-            color: white;
-            transition: 0.2s;
-            display: inline-flex;
+            font-family: inherit;
+            cursor: pointer;
+            display: flex;
             align-items: center;
             justify-content: center;
-            gap: 6px;
+            gap: 8px;
+            transition: all 0.25s ease;
+            color: white;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
         }
-        .btn-upload { background-color: #2563eb; }
-        .btn-upload:hover { background-color: #1d4ed8; }
-        .btn-camera { background-color: #7c3aed; }
-        .btn-camera:hover { background-color: #6d28d9; }
-        .btn-capture { background-color: #dc2626; width: 100%; margin-top: 10px; }
-        .btn-scan { background-color: #0284c7; width: 100%; }
-        .btn-copy { background-color: #16a34a; width: 100%; font-size: 16px; }
-        .btn-copy:hover { background-color: #15803d; }
-        .btn:disabled { background-color: #94a3b8; cursor: not-allowed; }
+
+        .btn:active { transform: scale(0.97); }
+        .btn-upload { background: linear-gradient(135deg, #4f46e5, #3b82f6); }
+        .btn-upload:hover { box-shadow: 0 6px 16px rgba(79, 70, 229, 0.3); }
+        .btn-camera { background: linear-gradient(135deg, #8b5cf6, #ec4899); }
+        .btn-camera:hover { box-shadow: 0 6px 16px rgba(139, 92, 246, 0.3); }
 
         #cameraBox {
             display: none;
-            margin: 15px 0;
-            background: #000;
-            padding: 10px;
-            border-radius: 10px;
+            background: #0f172a;
+            padding: 12px;
+            border-radius: 14px;
+            margin-bottom: 16px;
+            text-align: center;
         }
+
         video {
             width: 100%;
-            max-height: 300px;
-            border-radius: 6px;
+            max-height: 260px;
+            border-radius: 10px;
+            object-fit: cover;
         }
+
+        .btn-capture {
+            background: #ef4444;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .preview-area {
+            text-align: center;
+            margin-bottom: 12px;
+        }
+
         #preview {
             max-width: 100%;
-            max-height: 260px;
-            margin-top: 12px;
-            border-radius: 8px;
+            max-height: 200px;
+            border-radius: 12px;
             display: none;
             border: 2px solid #e2e8f0;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
         }
-        #status {
-            margin: 14px 0;
+
+        .status-bar {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 10px 14px;
+            text-align: center;
+            font-size: 14px;
             font-weight: 600;
-            color: #d97706;
-            min-height: 22px;
-            font-size: 15px;
+            color: #475569;
+            margin-bottom: 18px;
         }
-        textarea {
+
+        .progress-track {
             width: 100%;
-            height: 190px;
-            padding: 12px;
-            border-radius: 8px;
-            border: 1.5px solid #cbd5e0;
-            font-size: 15px;
-            resize: vertical;
-            margin-bottom: 12px;
-            line-height: 1.5;
+            height: 6px;
+            background: #e2e8f0;
+            border-radius: 10px;
+            margin-top: 8px;
+            overflow: hidden;
+            display: none;
         }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #4f46e5, #ec4899);
+            transition: width 0.2s;
+        }
+
+        .fields-container {
+            display: flex;
+            flex-direction: column;
+            gap: 13px;
+        }
+
+        .field-card {
+            background: #ffffff;
+            border: 1.5px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 10px 12px;
+            transition: border-color 0.2s;
+        }
+
+        .field-card:focus-within {
+            border-color: var(--primary);
+        }
+
+        .field-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .input-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .input-group input {
+            flex: 1;
+            border: none;
+            background: transparent;
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-dark);
+            font-family: inherit;
+            outline: none;
+            width: 100%;
+        }
+
+        .copy-btn {
+            background: #eef2ff;
+            color: var(--primary);
+            border: 1px solid #c7d2fe;
+            padding: 6px 14px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .copy-btn:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        .copy-btn.copied {
+            background: var(--success);
+            color: white;
+            border-color: var(--success);
+        }
+
+        .raw-toggle {
+            margin-top: 16px;
+            text-align: center;
+        }
+
+        .raw-toggle summary {
+            font-size: 13px;
+            color: var(--text-muted);
+            cursor: pointer;
+            user-select: none;
+        }
+
+        #rawText {
+            width: 100%;
+            height: 90px;
+            margin-top: 8px;
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            font-size: 13px;
+            background: #f8fafc;
+        }
+
         input[type="file"] { display: none; }
     </style>
 </head>
 <body>
 
 <div class="container">
-    <h2>ছবি ও ক্যামেরা থেকে লেখা কপি করুন</h2>
-    
-    <div class="controls">
-        <select id="language">
-            <option value="eng+ben" selected>English + Bengali (বাংলা ও ইংরেজি উভয়)</option>
-            <option value="ben">শুধুমাত্র বাংলা (Bengali)</option>
-            <option value="eng">শুধুমাত্র ইংরেজি (English)</option>
-        </select>
-
-        <div class="btn-group">
-            <!-- গ্যালারি থেকে ফাইল আপলোড -->
-            <button class="btn btn-upload" onclick="document.getElementById('imageInput').click()">
-                📁 ছবি আপলোড করুন
-            </button>
-            <input type="file" id="imageInput" accept="image/*">
-
-            <!-- সরাসরি ক্যামেরা চালু -->
-            <button class="btn btn-camera" onclick="startCamera()">
-                📷 ক্যামেরা চালু করুন
-            </button>
-        </div>
-
-        <!-- লাইভ ক্যামেরা ভিউ -->
-        <div id="cameraBox">
-            <video id="video" autoplay playsinline></video>
-            <button class="btn btn-capture" onclick="capturePhoto()">📸 ছবি তুলুন ও স্ক্যান করুন</button>
-        </div>
-
-        <button id="extractBtn" class="btn btn-scan" onclick="processAndExtract()">🔍 আবার স্ক্যান করুন</button>
+    <div class="header">
+        <h1>NID কার্ড স্মার্ট স্ক্যানার</h1>
+        <p>কোনো API ছাড়াই ছবি বা ক্যামেরা থেকে আলাদা তথ্য কপি করুন</p>
     </div>
 
-    <!-- ছবির প্রিভিউ -->
-    <img id="preview" alt="Preview">
+    <div class="action-buttons">
+        <button class="btn btn-upload" onclick="document.getElementById('imageInput').click()">
+            📁 ছবি আপলোড
+        </button>
+        <input type="file" id="imageInput" accept="image/*">
+
+        <button class="btn btn-camera" onclick="startCamera()">
+            📷 ক্যামেরা চালু
+        </button>
+    </div>
+
+    <div id="cameraBox">
+        <video id="video" autoplay playsinline></video>
+        <button class="btn btn-capture" onclick="capturePhoto()">📸 ছবি তুলুন ও স্ক্যান করুন</button>
+    </div>
+
+    <div class="preview-area">
+        <img id="preview" alt="NID Preview">
+    </div>
     <canvas id="canvas" style="display:none;"></canvas>
 
-    <!-- প্রোগ্রেস স্ট্যাটাস -->
-    <div id="status">ছবি আপলোড করুন অথবা ক্যামেরা চালু করুন</div>
+    <div class="status-bar">
+        <div id="statusText">ছবি আপলোড করুন অথবা ক্যামেরা দিয়ে ছবি তুলুন</div>
+        <div class="progress-track" id="progressTrack">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+    </div>
 
-    <!-- আউটপুট টেক্সট -->
-    <textarea id="outputText" placeholder="স্ক্যান করার পর লেখা এখানে চলে আসবে..."></textarea>
-    
-    <button class="btn btn-copy" onclick="copyText()">📋 টেক্সট কপি করুন</button>
+    <div class="fields-container">
+        <div class="field-card">
+            <div class="field-label"><span>নাম (বাংলা)</span></div>
+            <div class="input-group">
+                <input type="text" id="nameBn" placeholder="—">
+                <button class="copy-btn" onclick="copyField('nameBn', this)">Copy</button>
+            </div>
+        </div>
+
+        <div class="field-card">
+            <div class="field-label"><span>Name (English)</span></div>
+            <div class="input-group">
+                <input type="text" id="nameEn" placeholder="—">
+                <button class="copy-btn" onclick="copyField('nameEn', this)">Copy</button>
+            </div>
+        </div>
+
+        <div class="field-card">
+            <div class="field-label"><span>পিতার নাম</span></div>
+            <div class="input-group">
+                <input type="text" id="fatherName" placeholder="—">
+                <button class="copy-btn" onclick="copyField('fatherName', this)">Copy</button>
+            </div>
+        </div>
+
+        <div class="field-card">
+            <div class="field-label"><span>মাতার নাম</span></div>
+            <div class="input-group">
+                <input type="text" id="motherName" placeholder="—">
+                <button class="copy-btn" onclick="copyField('motherName', this)">Copy</button>
+            </div>
+        </div>
+
+        <div class="field-card">
+            <div class="field-label"><span>জন্ম তারিখ (Date of Birth)</span></div>
+            <div class="input-group">
+                <input type="text" id="dob" placeholder="—">
+                <button class="copy-btn" onclick="copyField('dob', this)">Copy</button>
+            </div>
+        </div>
+
+        <div class="field-card">
+            <div class="field-label"><span>NID নম্বর</span></div>
+            <div class="input-group">
+                <input type="text" id="nidNumber" placeholder="—">
+                <button class="copy-btn" onclick="copyField('nidNumber', this)">Copy</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- যদি কোনো লেখা মিস হয় তবে এখান থেকে দেখা যাবে -->
+    <details class="raw-toggle">
+        <summary>সম্পূর্ণ স্ক্যান করা টেক্সট দেখুন (প্রয়োজনে)</summary>
+        <textarea id="rawText" placeholder="স্ক্যান করা মূল টেক্সট এখানে থাকবে..."></textarea>
+    </details>
 </div>
 
 <script>
     const imageInput = document.getElementById('imageInput');
     const preview = document.getElementById('preview');
-    const statusText = document.getElementById('status');
-    const outputText = document.getElementById('outputText');
-    const extractBtn = document.getElementById('extractBtn');
+    const statusText = document.getElementById('statusText');
+    const progressTrack = document.getElementById('progressTrack');
+    const progressFill = document.getElementById('progressFill');
     const cameraBox = document.getElementById('cameraBox');
     const video = document.getElementById('video');
     const canvas = document.getElementById('canvas');
     let stream = null;
-    let currentImageSource = null;
 
-    // গ্যালারি থেকে ছবি সিলেক্ট করলে
     imageInput.addEventListener('change', function() {
         const file = this.files[0];
         if (file) {
             stopCamera();
             const reader = new FileReader();
             reader.onload = function(e) {
-                currentImageSource = e.target.result;
-                preview.src = currentImageSource;
+                preview.src = e.target.result;
                 preview.style.display = 'inline-block';
-                processAndExtract(); // ছবি দেওয়ার সাথে সাথে অটো স্ক্যান শুরু হবে
+                processImageAndScan(e.target.result);
             };
             reader.readAsDataURL(file);
         }
     });
 
-    // ক্যামেরা চালু করা
     async function startCamera() {
         try {
             stream = await navigator.mediaDevices.getUserMedia({
-                video: { facingMode: "environment" } // পেছনের ক্যামেরা চালু হবে
+                video: { facingMode: "environment" }
             });
             video.srcObject = stream;
             cameraBox.style.display = 'block';
             preview.style.display = 'none';
-            statusText.innerText = "ক্যামেরার সামনে কার্ড বা লেখা ধরে ছবি তুলুন";
+            statusText.innerText = "NID কার্ডটি ক্যামেরার সামনে সোজা করে ধরে ছবি তুলুন";
         } catch (err) {
-            alert("ক্যামেরা চালু করা যায়নি! ব্রাউজারে ক্যামেরা পারমিশন দিন অথবা ছবি আপলোড করুন।");
-            console.error(err);
+            alert("ক্যামেরা চালু করা যায়নি! ব্রাউজারে ক্যামেরা পারমিশন দিন।");
         }
     }
 
-    // ক্যামেরা বন্ধ করা
     function stopCamera() {
         if (stream) {
             stream.getTracks().forEach(track => track.stop());
@@ -218,92 +392,170 @@
         cameraBox.style.display = 'none';
     }
 
-    // ক্যামেরা দিয়ে ছবি তোলা
     function capturePhoto() {
         canvas.width = video.videoWidth;
         canvas.height = video.videoHeight;
-        const ctx = canvas.getContext('2d');
-        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-        
-        currentImageSource = canvas.toDataURL('image/png');
-        preview.src = currentImageSource;
+        canvas.getContext('2d').drawImage(video, 0, 0);
+        const dataUrl = canvas.toDataURL('image/png');
+        preview.src = dataUrl;
         preview.style.display = 'inline-block';
         stopCamera();
-        processAndExtract(); // ছবি তোলার সাথে সাথে অটো স্ক্যান
+        processImageAndScan(dataUrl);
     }
 
-    // ছবি পরিষ্কার (Grayscale + Contrast) করে OCR চালানো
-    async function processAndExtract() {
-        if (!currentImageSource) {
-            alert("আগে একটি ছবি আপলোড করুন বা ক্যামেরা দিয়ে তুলুন!");
-            return;
-        }
+    // ছবির জলছাপ কমিয়ে লেখা কালো ও স্পষ্ট করার ফাংশন (Thresholding)
+    function cleanImageForOCR(img) {
+        const scale = Math.max(1.5, 1400 / img.width);
+        canvas.width = img.width * scale;
+        canvas.height = img.height * scale;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
 
-        const lang = document.getElementById('language').value;
-        extractBtn.disabled = true;
-        outputText.value = "";
-        statusText.style.color = "#d97706";
-        statusText.innerText = "ছবি পরিষ্কার করে স্ক্যান শুরু হচ্ছে... অপেক্ষা করুন";
+        const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        const data = imgData.data;
+
+        for (let i = 0; i < data.length; i += 4) {
+            // গ্রেস্কেল রূপান্তর
+            const gray = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+            // হালকা জলছাপ সাদা করে দেওয়া এবং গাঢ় লেখা কালো রাখা
+            const val = gray < 135 ? 0 : 255;
+            data[i] = data[i + 1] = data[i + 2] = val;
+        }
+        ctx.putImageData(imgData, 0, 0);
+        return canvas.toDataURL('image/png');
+    }
+
+    async function processImageAndScan(imageSrc) {
+        ['nameBn', 'nameEn', 'fatherName', 'motherName', 'dob', 'nidNumber'].forEach(id => {
+            document.getElementById(id).value = "";
+        });
+        document.getElementById('rawText').value = "";
+
+        statusText.style.color = "#4f46e5";
+        statusText.innerText = "⏳ ছবি পরিষ্কার করা হচ্ছে... অপেক্ষা করুন";
+        progressTrack.style.display = 'block';
+        progressFill.style.width = '10%';
 
         const img = new Image();
-        img.src = currentImageSource;
+        img.src = imageSrc;
         img.onload = async function() {
-            // লেখা স্পষ্ট করার জন্য ক্যানভাসে প্রি-প্রসেসিং
-            const scale = Math.max(1, 1200 / img.width); // ছোট ছবি হলে বড় করে নেবে
-            canvas.width = img.width * scale;
-            canvas.height = img.height * scale;
-            const ctx = canvas.getContext('2d');
-            
-            // সাদা-কালো এবং কনট্রাস্ট বাড়ানো যাতে NID জলছাপ কমে যায়
-            ctx.filter = 'grayscale(100%) contrast(150%) brightness(105%)';
-            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-            const processedDataUrl = canvas.toDataURL('image/png');
+            const cleanedDataUrl = cleanImageForOCR(img);
 
             try {
-                const worker = await Tesseract.createWorker(lang, 1, {
+                const worker = await Tesseract.createWorker('eng+ben', 1, {
                     logger: m => {
                         if (m.status === 'recognizing text') {
-                            statusText.innerText = `স্ক্যান হচ্ছে: ${Math.round(m.progress * 100)}%`;
+                            const pct = Math.round(m.progress * 100);
+                            progressFill.style.width = pct + '%';
+                            statusText.innerText = `🔍 স্ক্যান হচ্ছে: ${pct}%`;
                         } else {
-                            statusText.innerText = `ভাষা লোড হচ্ছে... একটু অপেক্ষা করুন`;
+                            statusText.innerText = `⏳ বাংলা ও ইংরেজি ফন্ট লোড হচ্ছে...`;
                         }
                     }
                 });
 
-                const ret = await worker.recognize(processedDataUrl);
-                const extracted = ret.data.text.trim();
-                
-                if (extracted) {
-                    outputText.value = extracted;
-                    statusText.style.color = "#16a34a";
-                    statusText.innerText = "✅ স্ক্যান সম্পন্ন! এখন কপি বাটনে ক্লিক করুন।";
-                } else {
-                    statusText.style.color = "#dc2626";
-                    statusText.innerText = "❌ কোনো লেখা পাওয়া যায়নি। ছবিটি ক্রপ (Crop) করে পরিষ্কারভাবে দিন।";
-                }
+                const ret = await worker.recognize(cleanedDataUrl);
+                const rawText = ret.data.text;
+                document.getElementById('rawText').value = rawText;
+
+                parseNIDData(rawText);
+
+                statusText.style.color = "#10b981";
+                statusText.innerText = "✅ স্ক্যান সম্পন্ন! প্রয়োজনীয় তথ্যের পাশের Copy চাপুন।";
                 await worker.terminate();
-            } catch (error) {
-                console.error(error);
-                statusText.style.color = "#dc2626";
-                statusText.innerText = "সমস্যা হয়েছে! ইন্টারনেট সংযোগ চেক করে আবার চেষ্টা করুন।";
+            } catch (err) {
+                console.error(err);
+                statusText.style.color = "#ef4444";
+                statusText.innerText = "❌ স্ক্যান করতে সমস্যা হয়েছে। আবার চেষ্টা করুন।";
             } finally {
-                extractBtn.disabled = false;
+                setTimeout(() => { progressTrack.style.display = 'none'; }, 1000);
             }
         };
     }
 
-    // লেখা কপি করার ফাংশন
-    function copyText() {
-        if (!outputText.value.trim()) {
-            alert("কপি করার মতো কোনো টেক্সট নেই! আগে স্ক্যান শেষ হতে দিন।");
-            return;
-        }
-        outputText.select();
-        navigator.clipboard.writeText(outputText.value);
-        statusText.style.color = "#2563eb";
-        statusText.innerText = "📋 লেখা কপি হয়ে গেছে!";
-    }
-</script>
+    // স্ক্যান করা টেক্সট থেকে প্রতিটি তথ্য আলাদা করার লজিক
+    function parseNIDData(text) {
+        const lines = text.split('\n').map(l => l.trim()).filter(l => l.length > 1);
 
-</body>
-</html>
+        let nameBn = "", nameEn = "", father = "", mother = "", dob = "", nid = "";
+
+        // ১. জন্ম তারিখ (Date of Birth) খোঁজা: যেমন 18 Dec 1986 বা 12/05/1990
+        const dobMatch = text.match(/(\d{1,2}\s+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s+\d{4}|\d{2}[\/\-]\d{2}[\/\-]\d{4})/i);
+        if (dobMatch) dob = dobMatch[0].trim();
+
+        // ২. NID নম্বর খোঁজা (১০, ১৩ বা ১৭ সংখ্যার নম্বর)
+        const cleanDigitsText = text.replace(/O/g, '0').replace(/o/g, '0');
+        const nidMatch = cleanDigitsText.match(/(?:NID\s*No\.?|ID\s*NO\.?|নম্বর)?\s*[:\-]?\s*(\d[\d\s]{8,19}\d)/i);
+        if (nidMatch) {
+            const digitsOnly = nidMatch[1].replace(/\s+/g, '');
+            if (digitsOnly.length >= 10 && digitsOnly.length <= 17) {
+                nid = digitsOnly;
+            }
+        }
+        // বিকল্প NID খোঁজা (যদি ওপরে না পাওয়া যায়)
+        if (!nid) {
+            const allNumGroups = cleanDigitsText.match(/\b\d{3}\s?\d{3}\s?\d{4}\b|\b\d{10,17}\b/g);
+            if (allNumGroups) {
+                nid = allNumGroups[allNumGroups.length - 1].replace(/\s+/g, '');
+            }
+        }
+
+        // ৩. লাইন ধরে নাম, পিতা ও মাতার নাম আলাদা করা
+        for (let i = 0; i < lines.length; i++) {
+            const line = lines[i];
+
+            // বাংলা নাম (নাম শব্দের পরের অংশ বা পরের লাইন)
+            if (!nameBn && (/নাম/.test(line) && !/পিতার|মাতার/.test(line))) {
+                let after = line.replace(/.*নাম\s*[:\-]?\s*/, '').trim();
+                if (after.length > 2 && /[\u0980-\u09FF]/.test(after)) {
+                    nameBn = cleanBangla(after);
+                } else if (lines[i + 1] && /[\u0980-\u09FF]/.test(lines[i + 1])) {
+                    nameBn = cleanBangla(lines[i + 1]);
+                }
+            }
+
+            // ইংরেজি নাম (বড় হাতের অক্ষরে লেখা নাম, যেখানে Government বা Bangladesh নেই)
+            if (!nameEn && /^[A-Z\s\.]{4,}$/.test(line) && !/GOVERNMENT|PEOPLES|REPUBLIC|BANGLADESH|NATIONAL|CARD|DATE|BIRTH|NID/.test(line)) {
+                nameEn = line.replace(/[^A-Z\s\.]/g, '').trim();
+            } else if (!nameEn && /Name/i.test(line)) {
+                let afterEn = line.replace(/.*Name\s*[:\-]?\s*/i, '').replace(/[^A-Za-z\s\.]/g, '').trim();
+                if (afterEn.length > 3) nameEn = afterEn;
+                else if (lines[i + 1]) nameEn = lines[i + 1].replace(/[^A-Za-z\s\.]/g, '').trim();
+            }
+
+            // পিতার নাম
+            if (!father && /পিতা|পিতার/.test(line)) {
+                let afterFather = line.replace(/.*পিতার?\s*(?:নাম)?\s*[:\-]?\s*/, '').trim();
+                if (afterFather.length > 2 && /[\u0980-\u09FF]/.test(afterFather)) {
+                    father = cleanBangla(afterFather);
+                } else if (lines[i + 1] && /[\u0980-\u09FF]/.test(lines[i + 1])) {
+                    father = cleanBangla(lines[i + 1]);
+                }
+            }
+
+            // মাতার নাম
+            if (!mother && /মাতা|মাতার/.test(line)) {
+                let afterMother = line.replace(/.*মাতার?\s*(?:নাম)?\s*[:\-]?\s*/, '').trim();
+                if (afterMother.length > 2 && /[\u0980-\u09FF]/.test(afterMother)) {
+                    mother = cleanBangla(afterMother);
+                } else if (lines[i + 1] && /[\u0980-\u09FF]/.test(lines[i + 1])) {
+                    mother = cleanBangla(lines[i + 1]);
+                }
+            }
+        }
+
+        document.getElementById('nameBn').value = nameBn;
+        document.getElementById('nameEn').value = nameEn;
+        document.getElementById('fatherName').value = father;
+        document.getElementById('motherName').value = mother;
+        document.getElementById('dob').value = dob;
+        document.getElementById('nidNumber').value = nid;
+    }
+
+    // বাংলা লেখার আশপাশের অপ্রয়োজনীয় ইংরেজি বা চিহ্ন পরিষ্কার করা
+    function cleanBangla(str) {
+        return str.replace(/[^\u0980-\u09FF\s\.]/g, '').replace(/\s+/g, ' ').trim();
+    }
+
+    function copyField(inputId, btn) {
+        const input = document.getElementById(inputId);
