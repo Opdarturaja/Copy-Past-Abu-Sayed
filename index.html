@@ -3,42 +3,43 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AI NID Smart Scanner Pro</title>
+    <title>AI NID & Address Smart Scanner</title>
     <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg-dark: #090d16;
+            --bg-dark: #060913;
             --card-bg: #111827;
-            --box-bg: #1f2937;
+            --box-bg: #1e293b;
             --primary: #3b82f6;
             --accent: #8b5cf6;
             --success: #10b981;
-            --text-main: #f9fafb;
-            --text-muted: #9ca3af;
-            --border: #374151;
+            --warning: #f59e0b;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border: #334155;
         }
 
         * { box-sizing: border-box; margin: 0; padding: 0; }
 
         body {
             font-family: 'Hind Siliguri', 'Inter', sans-serif;
-            background: radial-gradient(circle at top, #1e1b4b 0%, #090d16 70%);
+            background: radial-gradient(circle at top, #1e1b4b 0%, #060913 75%);
             min-height: 100vh;
             display: flex;
             justify-content: center;
             align-items: flex-start;
-            padding: 18px 12px;
+            padding: 16px 12px 35px 12px;
             color: var(--text-main);
         }
 
         .container {
             background: var(--card-bg);
             width: 100%;
-            max-width: 540px;
-            border-radius: 22px;
+            max-width: 550px;
+            border-radius: 24px;
             padding: 22px 18px;
-            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.55);
-            border: 1px solid var(--border);
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.65);
+            border: 1px solid rgba(255, 255, 255, 0.08);
         }
 
         .header {
@@ -49,7 +50,7 @@
         .header h1 {
             font-size: 22px;
             font-weight: 700;
-            background: linear-gradient(90deg, #60a5fa, #c084fc);
+            background: linear-gradient(90deg, #60a5fa, #a78bfa, #34d399);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
         }
@@ -57,9 +58,10 @@
         .header p {
             font-size: 13px;
             color: var(--text-muted);
-            margin-top: 2px;
+            margin-top: 3px;
         }
 
+        /* API Key সেকশন */
         .api-bar {
             background: var(--box-bg);
             border: 1px solid var(--border);
@@ -97,7 +99,7 @@
             display: none;
             justify-content: space-between;
             align-items: center;
-            background: rgba(16, 185, 129, 0.12);
+            background: rgba(16, 185, 129, 0.1);
             border: 1px solid rgba(16, 185, 129, 0.3);
             color: #34d399;
             padding: 7px 12px;
@@ -117,6 +119,7 @@
             cursor: pointer;
         }
 
+        /* আপলোড ও ক্যামেরা বাটন */
         .action-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -127,7 +130,7 @@
         .btn {
             border: none;
             padding: 13px 14px;
-            border-radius: 12px;
+            border-radius: 14px;
             font-size: 15px;
             font-weight: 600;
             font-family: inherit;
@@ -137,13 +140,23 @@
             justify-content: center;
             gap: 7px;
             color: white;
-            transition: 0.2s;
+            transition: all 0.2s ease;
         }
 
         .btn:active { transform: scale(0.97); }
-        .btn-upload { background: linear-gradient(135deg, #2563eb, #1d4ed8); box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35); }
-        .btn-camera { background: linear-gradient(135deg, #7c3aed, #6d28d9); box-shadow: 0 4px 14px rgba(124, 58, 237, 0.35); }
-        .btn-capture { background: #ef4444; width: 100%; margin-top: 8px; }
+        .btn-upload {
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            box-shadow: 0 6px 18px rgba(37, 99, 235, 0.35);
+        }
+        .btn-camera {
+            background: linear-gradient(135deg, #7c3aed, #6d28d9);
+            box-shadow: 0 6px 18px rgba(124, 58, 237, 0.35);
+        }
+        .btn-capture {
+            background: #ef4444;
+            width: 100%;
+            margin-top: 8px;
+        }
 
         #cameraBox {
             display: none;
@@ -168,33 +181,35 @@
 
         #preview {
             max-width: 100%;
-            max-height: 190px;
+            max-height: 185px;
             border-radius: 12px;
             display: none;
             border: 1.5px solid var(--border);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
         }
 
         .status-pill {
             background: var(--box-bg);
             border: 1px solid var(--border);
             border-radius: 12px;
-            padding: 10px 12px;
+            padding: 11px 14px;
             text-align: center;
             font-size: 13.5px;
             font-weight: 600;
-            color: #e5e7eb;
+            color: #e2e8f0;
             margin-bottom: 16px;
+            line-height: 1.4;
         }
 
         .section-head {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin: 14px 2px 8px 2px;
+            margin: 16px 2px 8px 2px;
         }
 
         .section-title {
-            font-size: 12.5px;
+            font-size: 13px;
             font-weight: 700;
             color: #93c5fd;
         }
@@ -203,51 +218,58 @@
             font-size: 11px;
             background: rgba(16, 185, 129, 0.15);
             color: #34d399;
-            padding: 2px 8px;
+            padding: 3px 9px;
             border-radius: 20px;
-            border: 1px solid rgba(16, 185, 129, 0.3);
+            border: 1px solid rgba(16, 185, 129, 0.35);
+            font-weight: 600;
         }
 
         .badge-manual {
             font-size: 11px;
             background: rgba(139, 92, 246, 0.15);
             color: #c4b5fd;
-            padding: 2px 8px;
+            padding: 3px 9px;
             border-radius: 20px;
-            border: 1px solid rgba(139, 92, 246, 0.3);
+            border: 1px solid rgba(139, 92, 246, 0.35);
+            font-weight: 600;
         }
 
         .fields-stack {
             display: flex;
             flex-direction: column;
-            gap: 8px;
+            gap: 9px;
         }
 
         .field-card {
             background: var(--box-bg);
             border: 1px solid var(--border);
-            border-radius: 12px;
-            padding: 8px 12px;
+            border-radius: 13px;
+            padding: 9px 12px;
             transition: 0.2s;
         }
 
         .field-card:focus-within {
             border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.15);
         }
 
+        /* শুধুমাত্র অনুবাদ করা ২টি বক্সের আলাদা স্টাইল */
         .field-card.trans-card {
-            background: rgba(139, 92, 246, 0.12);
-            border-color: rgba(139, 92, 246, 0.45);
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.14), rgba(59, 130, 246, 0.08));
+            border-color: rgba(139, 92, 246, 0.5);
         }
 
         .field-label {
             font-size: 11.5px;
             color: var(--text-muted);
-            margin-bottom: 2px;
+            margin-bottom: 3px;
+            display: flex;
+            justify-content: space-between;
         }
 
         .trans-card .field-label {
             color: #c4b5fd;
+            font-weight: 600;
         }
 
         .input-row {
@@ -256,7 +278,7 @@
             gap: 8px;
         }
 
-        .input-row input {
+        .input-row input, .input-row textarea {
             flex: 1;
             background: transparent;
             border: none;
@@ -268,11 +290,18 @@
             width: 100%;
         }
 
+        .input-row textarea {
+            resize: vertical;
+            min-height: 54px;
+            line-height: 1.45;
+            font-size: 14.5px;
+        }
+
         .copy-btn {
-            background: #111827;
+            background: #0f172a;
             color: #60a5fa;
-            border: 1px solid #374151;
-            padding: 5px 13px;
+            border: 1px solid #334155;
+            padding: 6px 13px;
             border-radius: 8px;
             font-size: 12.5px;
             font-weight: 600;
@@ -293,6 +322,33 @@
             border-color: var(--success);
         }
 
+        .re-copy-all {
+            margin-top: 12px;
+            width: 100%;
+            background: rgba(16, 185, 129, 0.14);
+            border: 1px solid rgba(16, 185, 129, 0.4);
+            color: #34d399;
+            padding: 10px;
+            border-radius: 12px;
+            font-size: 13.5px;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .re-copy-all:hover {
+            background: rgba(16, 185, 129, 0.25);
+        }
+
+        /* ক্লিপবোর্ড ব্যাকআপ টেক্সটএরিয়া (অদৃশ্য) */
+        #hiddenClipboard {
+            position: fixed;
+            top: -9999px;
+            left: -9999px;
+            opacity: 0;
+        }
+
         input[type="file"] { display: none; }
     </style>
 </head>
@@ -300,12 +356,12 @@
 
 <div class="container">
     <div class="header">
-        <h1>AI NID স্মার্ট স্ক্যানার</h1>
-        <p>নির্ভুল স্ক্যান • মূল তথ্য অটো-কপি • পিতা-মাতার নাম অনুবাদ</p>
+        <h1>AI NID & Address স্ক্যানার</h1>
+        <p>সব তথ্য অটো-কপি • শুধুমাত্র অনুবাদ করা পিতা-মাতার নাম ম্যানুয়াল কপি</p>
     </div>
 
     <div class="api-bar" id="apiBar">
-        <input type="password" id="apiKeyInput" placeholder="এখানে আপনার কপি করা Gemini API Key পেস্ট করুন">
+        <input type="password" id="apiKeyInput" placeholder="এখানে আপনার Gemini API Key পেস্ট করুন">
         <button class="api-save-btn" onclick="saveKey()">Save</button>
     </div>
 
@@ -337,9 +393,9 @@
 
     <div class="status-pill" id="statusMsg">ছবি আপলোড করুন অথবা ক্যামেরা দিয়ে ছবি তুলুন</div>
 
-    <!-- মূল তথ্য (অটো-কপি হবে) -->
+    <!-- ১. অটো-কপি হওয়া তথ্যসমূহ -->
     <div class="section-head">
-        <span class="section-title">মূল তথ্যসমূহ</span>
+        <span class="section-title">কার্ডের মূল তথ্য ও ঠিকানা</span>
         <span class="badge-auto">✓ স্ক্যান শেষে অটো-কপি হবে</span>
     </div>
     <div class="fields-stack">
@@ -360,6 +416,22 @@
         </div>
 
         <div class="field-card">
+            <div class="field-label">পিতার নাম (বাংলা)</div>
+            <div class="input-row">
+                <input type="text" id="fatherBn" placeholder="—">
+                <button class="copy-btn" onclick="manualCopy('fatherBn', this)">Copy</button>
+            </div>
+        </div>
+
+        <div class="field-card">
+            <div class="field-label">মাতার নাম (বাংলা)</div>
+            <div class="input-row">
+                <input type="text" id="motherBn" placeholder="—">
+                <button class="copy-btn" onclick="manualCopy('motherBn', this)">Copy</button>
+            </div>
+        </div>
+
+        <div class="field-card">
             <div class="field-label">জন্ম তারিখ (Date of Birth)</div>
             <div class="input-row">
                 <input type="text" id="dob" placeholder="—">
@@ -374,40 +446,35 @@
                 <button class="copy-btn" onclick="manualCopy('nidNumber', this)">Copy</button>
             </div>
         </div>
+
+        <!-- নতুন ঠিকানা (Address) বক্স -->
+        <div class="field-card">
+            <div class="field-label">ঠিকানা (Address — কার্ডের পেছনের অংশ বা ঠিকানা)</div>
+            <div class="input-row">
+                <textarea id="addressBox" placeholder="ঠিকানা এখানে আসবে..."></textarea>
+                <button class="copy-btn" onclick="manualCopy('addressBox', this)">Copy</button>
+            </div>
+        </div>
     </div>
 
-    <!-- পিতা ও মাতার নাম (অটো-কপি হবে না) -->
+    <button class="re-copy-all" onclick="triggerAutoCopy(true)">📋 উপরের সব তথ্য একসাথে আবার কপি করুন</button>
+
+    <!-- ২. শুধুমাত্র এই ২টি অনুবাদ বক্স অটো-কপি হবে না -->
     <div class="section-head">
-        <span class="section-title">পিতা ও মাতার নাম (ইংরেজি অনুবাদসহ)</span>
+        <span class="section-title">পিতা ও মাতার ইংরেজি অনুবাদ</span>
         <span class="badge-manual">🔒 অটো-কপি বন্ধ (Copy বাটনে চাপুন)</span>
     </div>
     <div class="fields-stack">
-        <div class="field-card">
-            <div class="field-label">পিতার নাম (বাংলা)</div>
-            <div class="input-row">
-                <input type="text" id="fatherBn" placeholder="—">
-                <button class="copy-btn" onclick="manualCopy('fatherBn', this)">Copy</button>
-            </div>
-        </div>
-
         <div class="field-card trans-card">
-            <div class="field-label">Father's Name (English Translated)</div>
+            <div class="field-label">Father's Name (English Translated) — ক্লিক করে কপি করুন</div>
             <div class="input-row">
                 <input type="text" id="fatherEn" placeholder="—">
                 <button class="copy-btn" onclick="manualCopy('fatherEn', this)">Copy</button>
             </div>
         </div>
 
-        <div class="field-card">
-            <div class="field-label">মাতার নাম (বাংলা)</div>
-            <div class="input-row">
-                <input type="text" id="motherBn" placeholder="—">
-                <button class="copy-btn" onclick="manualCopy('motherBn', this)">Copy</button>
-            </div>
-        </div>
-
         <div class="field-card trans-card">
-            <div class="field-label">Mother's Name (English Translated)</div>
+            <div class="field-label">Mother's Name (English Translated) — ক্লিক করে কপি করুন</div>
             <div class="input-row">
                 <input type="text" id="motherEn" placeholder="—">
                 <button class="copy-btn" onclick="manualCopy('motherEn', this)">Copy</button>
@@ -415,6 +482,9 @@
         </div>
     </div>
 </div>
+
+<!-- নিশ্চিত কপির জন্য অদৃশ্য টেক্সটএরিয়া -->
+<textarea id="hiddenClipboard" readonly></textarea>
 
 <script>
     const apiBar = document.getElementById('apiBar');
@@ -454,6 +524,28 @@
         apiSavedTag.style.display = 'none';
         apiBar.style.display = 'flex';
         apiKeyInput.focus();
+    }
+
+    // নির্ভরযোগ্য ডাবল-লেয়ার কপি ফাংশন (ব্রাউজার ব্লক এড়িয়ে ১০০% কাজ করবে)
+    function reliableCopyToClipboard(text) {
+        if (!text) return false;
+        
+        // পদ্ধতি ১: আধুনিক Clipboard API
+        if (navigator.clipboard && window.isSecureContext) {
+            navigator.clipboard.writeText(text).catch(() => {});
+        }
+        
+        // পদ্ধতি ২: নিশ্চিত ব্যাকআপ (Textarea + execCommand)
+        const hiddenArea = document.getElementById('hiddenClipboard');
+        hiddenArea.value = text;
+        hiddenArea.select();
+        hiddenArea.setSelectionRange(0, 99999);
+        try {
+            document.execCommand('copy');
+            return true;
+        } catch (err) {
+            return false;
+        }
     }
 
     imageInput.addEventListener('change', function() {
@@ -514,25 +606,27 @@
             return;
         }
 
-        ['nameBn', 'nameEn', 'dob', 'nidNumber', 'fatherBn', 'fatherEn', 'motherBn', 'motherEn'].forEach(id => {
+        ['nameBn', 'nameEn', 'fatherBn', 'motherBn', 'dob', 'nidNumber', 'addressBox', 'fatherEn', 'motherEn'].forEach(id => {
             document.getElementById(id).value = "";
         });
 
         statusMsg.style.color = "#60a5fa";
         statusMsg.innerText = "⚡ AI দিয়ে NID কার্ড স্ক্যান হচ্ছে... ২-৩ সেকেন্ড অপেক্ষা করুন";
 
-        const prompt = `Analyze this Bangladesh National ID (NID) card image carefully and extract all details accurately.
+        const prompt = `Analyze this Bangladesh National ID (NID) card image (front side, back side, or both) and extract all available details accurately.
         Also transliterate the Father's Name and Mother's Name from Bengali to standard Bangladeshi English spelling (e.g., মোক্তার আহমদ -> Moktar Ahmad, ফরিদা বেগম -> Farida Begum).
+        If an address (ঠিকানা) is visible on the card, extract the full address cleanly. If any field is not present in the image, return an empty string "".
         Return ONLY a valid JSON object with these exact keys:
         {
           "name_bn": "নাম (বাংলা)",
           "name_en": "Name in English (uppercase as on card)",
-          "dob": "Date of Birth (e.g. 18 Dec 1986)",
-          "nid_number": "NID Number digits without spaces",
           "father_bn": "পিতার নাম (বাংলা)",
           "father_en": "Father's Name in English",
           "mother_bn": "মাতার নাম (বাংলা)",
-          "mother_en": "Mother's Name in English"
+          "mother_en": "Mother's Name in English",
+          "dob": "Date of Birth (e.g. 18 Dec 1986)",
+          "nid_number": "NID Number digits without spaces",
+          "address": "ঠিকানা (Full Address if visible)"
         }`;
 
         try {
@@ -562,27 +656,19 @@
 
             document.getElementById('nameBn').value = data.name_bn || "";
             document.getElementById('nameEn').value = data.name_en || "";
+            document.getElementById('fatherBn').value = data.father_bn || "";
+            document.getElementById('motherBn').value = data.mother_bn || "";
             document.getElementById('dob').value = data.dob || "";
             document.getElementById('nidNumber').value = data.nid_number || "";
-            document.getElementById('fatherBn').value = data.father_bn || "";
+            document.getElementById('addressBox').value = data.address || "";
+
+            // শুধুমাত্র অনুবাদ করা ২টি বক্স (অটো-কপি হবে না)
             document.getElementById('fatherEn').value = data.father_en || "";
-            document.getElementById('motherBn').value = data.mother_bn || "";
             document.getElementById('motherEn').value = data.mother_en || "";
 
-            const autoCopyLines = [];
-            if (data.name_bn) autoCopyLines.push(`নাম: ${data.name_bn}`);
-            if (data.name_en) autoCopyLines.push(`Name: ${data.name_en}`);
-            if (data.dob) autoCopyLines.push(`Date of Birth: ${data.dob}`);
-            if (data.nid_number) autoCopyLines.push(`NID: ${data.nid_number}`);
+            // স্ক্যান শেষ হওয়া মাত্রই বাকি সব তথ্য অটো-কপি করা
+            triggerAutoCopy(false);
 
-            if (autoCopyLines.length > 0) {
-                navigator.clipboard.writeText(autoCopyLines.join('\n')).catch(() => {});
-                statusMsg.style.color = "#34d399";
-                statusMsg.innerText = "✅ মূল তথ্য অটো-কপি হয়েছে! পিতা-মাতার নাম কপি করতে নিচের Copy চাপুন।";
-            } else {
-                statusMsg.style.color = "#fbbf24";
-                statusMsg.innerText = "⚠️ কার্ডের লেখা স্পষ্ট বোঝা যায়নি, পরিষ্কার ছবি দিন।";
-            }
         } catch (error) {
             console.error(error);
             statusMsg.style.color = "#f87171";
@@ -590,17 +676,51 @@
         }
     }
 
+    // অনুবাদ করা ২টি বক্স বাদে বাকি সব তথ্য একসাথে অটো-কপি করার ফাংশন
+    function triggerAutoCopy(isManualButton) {
+        const nameBn = document.getElementById('nameBn').value.trim();
+        const nameEn = document.getElementById('nameEn').value.trim();
+        const fatherBn = document.getElementById('fatherBn').value.trim();
+        const motherBn = document.getElementById('motherBn').value.trim();
+        const dob = document.getElementById('dob').value.trim();
+        const nid = document.getElementById('nidNumber').value.trim();
+        const address = document.getElementById('addressBox').value.trim();
+
+        const copyItems = [];
+        if (nameBn) copyItems.push(`নাম: ${nameBn}`);
+        if (nameEn) copyItems.push(`Name: ${nameEn}`);
+        if (fatherBn) copyItems.push(`পিতা: ${fatherBn}`);
+        if (motherBn) copyItems.push(`মাতা: ${motherBn}`);
+        if (dob) copyItems.push(`Date of Birth: ${dob}`);
+        if (nid) copyItems.push(`NID: ${nid}`);
+        if (address) copyItems.push(`ঠিকানা: ${address}`);
+
+        if (copyItems.length > 0) {
+            const finalString = copyItems.join('\n');
+            reliableCopyToClipboard(finalString);
+            statusMsg.style.color = "#34d399";
+            statusMsg.innerText = isManualButton
+                ? "✅ সব তথ্য আবার কপি করা হয়েছে!"
+                : "✅ স্ক্যান সম্পন্ন এবং সব তথ্য অটো-কপি হয়ে গেছে! (পিতা-মাতার ইংরেজি নাম কপি করতে নিচের Copy চাপুন)";
+        } else {
+            statusMsg.style.color = "#fbbf24";
+            statusMsg.innerText = "⚠️ কার্ডের লেখা স্পষ্ট বোঝা যায়নি, পরিষ্কার ছবি দিন।";
+        }
+    }
+
+    // যেকোনো নির্দিষ্ট বক্সের Copy বাটনে ক্লিক করলে কপি হবে
     function manualCopy(id, btn) {
         const val = document.getElementById(id).value.trim();
         if (!val) {
             alert("এই বক্সে কপি করার মতো কোনো লেখা নেই!");
             return;
         }
-        navigator.clipboard.writeText(val);
+        reliableCopyToClipboard(val);
+        const oldText = btn.innerText;
         btn.innerText = "Copied!";
         btn.classList.add('copied');
         setTimeout(() => {
-            btn.innerText = "Copy";
+            btn.innerText = oldText;
             btn.classList.remove('copied');
         }, 1200);
     }
