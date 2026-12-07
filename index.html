@@ -16,7 +16,6 @@
             --primary: #3b82f6;
             --accent: #8b5cf6;
             --success: #10b981;
-            --warning: #f59e0b;
             --text-main: #f8fafc;
             --text-muted: #94a3b8;
             --border: #334155;
@@ -26,12 +25,12 @@
 
         body {
             font-family: 'Hind Siliguri', 'Inter', sans-serif;
-            background: radial-gradient(circle at top, #1e1b4b, #0f172a 70%);
+            background: radial-gradient(circle at top, #1e1b4b, #0f172a 75%);
             min-height: 100vh;
             display: flex;
             justify-content: center;
             align-items: flex-start;
-            padding: 18px 12px;
+            padding: 16px 12px;
             color: var(--text-main);
         }
 
@@ -40,14 +39,14 @@
             width: 100%;
             max-width: 540px;
             border-radius: 22px;
-            padding: 22px 18px;
+            padding: 20px 16px;
             box-shadow: 0 25px 50px rgba(0, 0, 0, 0.45);
             border: 1px solid var(--border);
         }
 
         .header {
             text-align: center;
-            margin-bottom: 18px;
+            margin-bottom: 16px;
         }
 
         .header h1 {
@@ -68,7 +67,7 @@
             display: grid;
             grid-template-columns: 1fr 1fr;
             gap: 10px;
-            margin-bottom: 14px;
+            margin-bottom: 12px;
         }
 
         .btn {
@@ -104,7 +103,7 @@
             background: #000;
             padding: 10px;
             border-radius: 14px;
-            margin-bottom: 14px;
+            margin-bottom: 12px;
             border: 1px solid var(--border);
         }
 
@@ -120,7 +119,7 @@
             background: var(--card-inner);
             padding: 12px;
             border-radius: 14px;
-            margin-bottom: 14px;
+            margin-bottom: 12px;
             border: 1px solid var(--border);
         }
 
@@ -152,7 +151,7 @@
             font-size: 13.5px;
             font-weight: 600;
             color: #e2e8f0;
-            margin-bottom: 16px;
+            margin-bottom: 14px;
         }
 
         .progress-bar {
@@ -183,7 +182,6 @@
             font-size: 12.5px;
             font-weight: 700;
             color: #93c5fd;
-            letter-spacing: 0.4px;
         }
 
         .auto-badge {
@@ -207,7 +205,7 @@
         .field-grid {
             display: flex;
             flex-direction: column;
-            gap: 9px;
+            gap: 8px;
         }
 
         .field-box {
@@ -215,7 +213,6 @@
             border: 1px solid var(--border);
             border-radius: 12px;
             padding: 8px 12px;
-            transition: 0.2s;
         }
 
         .field-box:focus-within {
@@ -223,8 +220,8 @@
         }
 
         .field-box.trans-box {
-            background: rgba(139, 92, 246, 0.08);
-            border-color: rgba(139, 92, 246, 0.4);
+            background: rgba(139, 92, 246, 0.1);
+            border-color: rgba(139, 92, 246, 0.45);
         }
 
         .field-title {
@@ -271,7 +268,6 @@
         .copy-btn:hover {
             background: var(--primary);
             color: white;
-            border-color: var(--primary);
         }
 
         .copy-btn.copied {
@@ -281,7 +277,7 @@
         }
 
         details {
-            margin-top: 16px;
+            margin-top: 14px;
             text-align: center;
         }
 
@@ -311,7 +307,7 @@
 <div class="app-shell">
     <div class="header">
         <h1>NID স্মার্ট স্ক্যানার Pro</h1>
-        <p>দ্রুত স্ক্যান • মূল তথ্য অটো-কপি • পিতা-মাতার নাম অনুবাদ</p>
+        <p>নির্ভুল স্ক্যান • মূল তথ্য অটো-কপি • পিতা-মাতার নাম অনুবাদ</p>
     </div>
 
     <div class="top-actions">
@@ -325,13 +321,11 @@
         </button>
     </div>
 
-    <!-- লাইভ ক্যামেরা -->
     <div id="cameraBox">
         <video id="video" autoplay playsinline></video>
         <button class="btn btn-capture" onclick="captureCamera()">📸 ছবি তুলুন</button>
     </div>
 
-    <!-- ক্রপ সেকশন (যাতে ভুল জায়গা স্ক্যান না হয়) -->
     <div id="cropSection">
         <div class="crop-hint">✂️ শুধু কার্ডের লেখার অংশটুকু ফ্রেমে রেখে নিচের বাটনে চাপুন</div>
         <div class="img-container">
@@ -386,7 +380,7 @@
         </div>
     </div>
 
-    <!-- পিতা ও মাতার নাম (অটো-কপি হবে না, শুধু বাটনে ক্লিক করলে কপি হবে) -->
+    <!-- পিতা ও মাতার নাম (অটো-কপি হবে না) -->
     <div class="badge-row">
         <span class="section-label">পিতা ও মাতার নাম (অনুবাদসহ)</span>
         <span class="manual-badge">🔒 অটো-কপি বন্ধ (Copy বাটনে চাপুন)</span>
@@ -426,7 +420,7 @@
     </div>
 
     <details>
-        <summary>মূল স্ক্যান টেক্সট দেখুন</summary>
+        <summary>মূল স্ক্যান টেক্সট দেখুন (সমস্যা হলে এখানে দেখুন)</summary>
         <textarea id="rawOutput" placeholder="স্ক্যান করা টেক্সট..."></textarea>
     </details>
 </div>
@@ -445,7 +439,6 @@
     let stream = null;
     let ocrWorker = null;
 
-    // পেজ লোড হওয়ার সাথে সাথে ব্যাকগ্রাউন্ডে OCR ওয়ার্কার রেডি রাখা (যাতে স্ক্যানে সময় কম লাগে)
     async function initWorker() {
         if (!ocrWorker) {
             ocrWorker = await Tesseract.createWorker('ben+eng', 1, {
@@ -453,16 +446,15 @@
                     if (m.status === 'recognizing text') {
                         const pct = Math.round(m.progress * 100);
                         progressFill.style.width = pct + '%';
-                        statusMsg.innerText = `⚡ দ্রুত স্ক্যান হচ্ছে: ${pct}%`;
+                        statusMsg.innerText = `⚡ স্ক্যান হচ্ছে: ${pct}%`;
                     }
                 }
             });
         }
         return ocrWorker;
     }
-    initWorker(); // ব্যাকগ্রাউন্ডে প্রি-লোড শুরু
+    initWorker();
 
-    // ছবি আপলোড করলে ক্রপার চালু হবে
     fileInput.addEventListener('change', function() {
         const file = this.files[0];
         if (file) {
@@ -475,7 +467,6 @@
         }
     });
 
-    // ক্যামেরা চালু
     async function startCamera() {
         try {
             stream = await navigator.mediaDevices.getUserMedia({
@@ -507,7 +498,6 @@
         openCropper(tempCanvas.toDataURL('image/png'));
     }
 
-    // ক্রপ ফ্রেম সেটআপ
     function openCropper(imgSrc) {
         cropSection.style.display = 'block';
         cropImage.src = imgSrc;
@@ -522,7 +512,6 @@
         statusMsg.innerText = "কার্ডের লেখা অংশটুকু সিলেক্ট করে 'দ্রুত স্ক্যান করুন' চাপুন";
     }
 
-    // ক্রপ করা অংশ পরিষ্কার করে দ্রুত স্ক্যান করা
     async function cropAndScan() {
         if (!cropper) return;
 
@@ -531,17 +520,18 @@
         });
 
         statusMsg.style.color = "#60a5fa";
-        statusMsg.innerText = "⏳ প্রসেস হচ্ছে... মাত্র কয়েক সেকেন্ড লাগবে";
+        statusMsg.innerText = "⏳ ছবি পরিষ্কার করে স্ক্যান হচ্ছে...";
         progressBar.style.display = 'block';
         progressFill.style.width = '10%';
 
-        // ক্রপ করা ক্যানভাস নেওয়া এবং কনট্রাস্ট বাড়ানো
-        const croppedCanvas = cropper.getCroppedCanvas({ width: 1400 });
+        // উচ্চ রেজোলিউশনে ক্রপ নেওয়া যাতে ছোট অক্ষর না ভাঙে
+        const croppedCanvas = cropper.getCroppedCanvas({ width: 1800 });
         const procCanvas = document.createElement('canvas');
         procCanvas.width = croppedCanvas.width;
         procCanvas.height = croppedCanvas.height;
         const ctx = procCanvas.getContext('2d');
-        ctx.filter = 'grayscale(100%) contrast(145%) brightness(106%)';
+        // হালকা গ্রেস্কেল ও শার্প কনট্রাস্ট (বেশি কালো না করে)
+        ctx.filter = 'grayscale(100%) contrast(125%) brightness(105%)';
         ctx.drawImage(croppedCanvas, 0, 0);
 
         try {
@@ -550,7 +540,7 @@
             const text = ret.data.text;
             document.getElementById('rawOutput').value = text;
 
-            parseAndFillNID(text);
+            smartPositionalParse(text);
         } catch (err) {
             console.error(err);
             statusMsg.style.color = "#f87171";
@@ -560,76 +550,54 @@
         }
     }
 
-    // NID তথ্য আলাদা করা + মূল তথ্য অটো-কপি করা (পিতা-মাতার অনুবাদ বাদে)
-    function parseAndFillNID(text) {
-        const lines = text.split('\n').map(l => l.trim()).filter(l => l.length > 1);
+    // পজিশন এবং লেবেল উভয় পদ্ধতিতে NID তথ্য আলাদা করার শক্তিশালী লজিক
+    function smartPositionalParse(text) {
+        const rawLines = text.split('\n').map(l => l.trim()).filter(l => l.length > 1);
 
         let nameBn = "", nameEn = "", fatherBn = "", motherBn = "", dob = "", nid = "";
 
-        // ১. জন্ম তারিখ (যেমন: 18 Dec 1986)
-        const dobMatch = text.match(/(\d{1,2}\s+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s+\d{4}|\d{2}[\/\-]\d{2}[\/\-]\d{4})/i);
-        if (dobMatch) dob = dobMatch[0].trim();
+        // ১. জন্ম তারিখ (Date of Birth) - যেমন: 18 Dec 1986
+        const dobMatch = text.match(/(\d{1,2}\s*(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s*\d{4}|\d{2}[\/\-]\d{2}[\/\-]\d{4})/i);
+        if (dobMatch) dob = dobMatch[0].replace(/\s+/g, ' ').trim();
 
         // ২. NID নম্বর (১০, ১৩ বা ১৭ সংখ্যা)
-        const digitText = text.replace(/[Oo]/g, '0').replace(/[Il|]/g, '1');
-        const nidMatch = digitText.match(/(?:NID|ID)\s*(?:No\.?|Number)?\s*[:\-]?\s*(\d[\d\s]{8,20}\d)/i);
-        if (nidMatch) {
-            const cleanDigits = nidMatch[1].replace(/\s+/g, '');
-            if (cleanDigits.length >= 10 && cleanDigits.length <= 17) nid = cleanDigits;
-        }
-        if (!nid) {
-            const allNums = digitText.match(/\b\d{3}\s*\d{3}\s*\d{4}\b|\b\d{10,17}\b/g);
-            if (allNums) nid = allNums[allNums.length - 1].replace(/\s+/g, '');
+        const cleanDigits = text.replace(/[Oo]/g, '0').replace(/[Il|]/g, '1');
+        const allNums = cleanDigits.match(/\b\d{3}\s*\d{3}\s*\d{4}\b|\b\d{10,17}\b/g);
+        if (allNums) {
+            nid = allNums[allNums.length - 1].replace(/\s+/g, '');
         }
 
-        // ৩. লাইন ধরে নাম, পিতা ও মাতার নাম আলাদা করা
-        const skipEn = /GOVERNMENT|PEOPLES|REPUBLIC|BANGLADESH|NATIONAL|CARD|DATE|BIRTH|NID|NO|NAME/;
-        for (let i = 0; i < lines.length; i++) {
-            const line = lines[i];
+        // ৩. পরিষ্কার বাংলা লাইন এবং পরিষ্কার ইংরেজি নামের লাইন আলাদা করা
+        const headerFilter = /গণপ্রজাতন্ত্রী|বাংলাদেশ|সরকার|জাতীয়|জাতীয়|পরিচয়পত্র|পরিচয়পত্র|পিতা|মাতা|জন্ম|তারিখ|নম্বর|স্বাক্ষর/;
+        const pureBanglaLines = [];
 
-            // বাংলা নাম
-            if (!nameBn && /নাম/.test(line) && !/পিতা|মাতা/.test(line)) {
-                let after = cleanBn(line.replace(/.*নাম\s*[:\-]?\s*/, ''));
-                if (after.length > 2) nameBn = after;
-                else if (lines[i + 1] && /[\u0980-\u09FF]/.test(lines[i + 1])) nameBn = cleanBn(lines[i + 1]);
-            }
-
-            // ইংরেজি নাম
-            if (!nameEn && /Name/i.test(line)) {
-                let afterEn = line.replace(/.*Name\s*[:\-]?\s*/i, '').replace(/[^A-Za-z\s\.]/g, '').trim();
-                if (afterEn.length > 3 && !skipEn.test(afterEn.toUpperCase())) {
-                    nameEn = afterEn.toUpperCase();
-                } else if (lines[i + 1]) {
-                    let nextEn = lines[i + 1].replace(/[^A-Za-z\s\.]/g, '').trim();
-                    if (nextEn.length > 3 && !skipEn.test(nextEn.toUpperCase())) nameEn = nextEn.toUpperCase();
+        for (let line of rawLines) {
+            // ইংরেজি বড় হাতের অক্ষরের নাম খোঁজা (যেমন: MIZANUL HOQUE)
+            if (!nameEn) {
+                const enClean = line.replace(/[^A-Z\s\.]/g, ' ').replace(/\s+/g, ' ').trim();
+                const enWords = enClean.split(' ').filter(w => w.length >= 2);
+                const isHeaderEn = /GOVERNMENT|PEOPLES|REPUBLIC|BANGLADESH|NATIONAL|CARD|DATE|BIRTH|NID|NAME|NO/.test(enClean);
+                if (enWords.length >= 2 && !isHeaderEn && enClean.length >= 5) {
+                    nameEn = enClean;
                 }
             }
 
-            // পিতার নাম
-            if (!fatherBn && /পিতা/.test(line)) {
-                let afterF = cleanBn(line.replace(/.*পিতার?\s*(?:নাম)?\s*[:\-]?\s*/, ''));
-                if (afterF.length > 2) fatherBn = afterF;
-                else if (lines[i + 1] && /[\u0980-\u09FF]/.test(lines[i + 1])) fatherBn = cleanBn(lines[i + 1]);
-            }
-
-            // মাতার নাম
-            if (!motherBn && /মাতা/.test(line)) {
-                let afterM = cleanBn(line.replace(/.*মাতার?\s*(?:নাম)?\s*[:\-]?\s*/, ''));
-                if (afterM.length > 2) motherBn = afterM;
-                else if (lines[i + 1] && /[\u0980-\u09FF]/.test(lines[i + 1])) motherBn = cleanBn(lines[i + 1]);
-            }
-        }
-
-        // ব্যাকআপ ইংরেজি নাম খোঁজা (বড় হাতের অক্ষরের লাইন)
-        if (!nameEn) {
-            for (let l of lines) {
-                let c = l.replace(/[^A-Z\s\.]/g, '').trim();
-                if (c.length >= 5 && c.includes(' ') && !skipEn.test(c)) {
-                    nameEn = c;
-                    break;
+            // বাংলা শব্দ আছে এমন লাইন সংগ্রহ করা
+            if (/[\u0980-\u09FF]/.test(line)) {
+                let bnOnly = line.replace(/[^\u0980-\u09FF\s\.]/g, ' ').replace(/\s+/g, ' ').trim();
+                // শুরুতে লেবেল (নাম, পিতা, মাতা) থাকলে তা ছেঁটে মূল নাম নেওয়া
+                bnOnly = bnOnly.replace(/^(?:নাম|পিতার\s*নাম|পিতা|মাতার\s*নাম|মাতা)\s*/g, '').trim();
+                
+                if (bnOnly.length >= 3 && !headerFilter.test(bnOnly)) {
+                    pureBanglaLines.push(bnOnly);
                 }
             }
         }
+
+        // NID কার্ডের ক্রম অনুযায়ী ৩টি বাংলা লাইন হলো: [০] নিজের নাম, [১] পিতার নাম, [২] মাতার নাম
+        if (pureBanglaLines.length >= 1) nameBn = pureBanglaLines[0];
+        if (pureBanglaLines.length >= 2) fatherBn = pureBanglaLines[1];
+        if (pureBanglaLines.length >= 3) motherBn = pureBanglaLines[2];
 
         // ঘরে বসানো
         document.getElementById('nameBn').value = nameBn;
@@ -639,31 +607,27 @@
         document.getElementById('fatherBn').value = fatherBn;
         document.getElementById('motherBn').value = motherBn;
 
-        // পিতা ও মাতার নাম ইংরেজিতে অনুবাদ
+        // পিতা ও মাতার নাম ইংরেজিতে অনুবাদ (Transliterate)
         const fatherEn = transliterateBnToEn(fatherBn);
         const motherEn = transliterateBnToEn(motherBn);
         document.getElementById('fatherEn').value = fatherEn;
         document.getElementById('motherEn').value = motherEn;
 
-        // শুধুমাত্র মূল ৪টি তথ্য অটো-কপি করা (পিতা ও মাতার অনুবাদ অটো-কপি হবে না)
-        const autoCopyList = [];
-        if (nameBn) autoCopyList.push(`নাম: ${nameBn}`);
-        if (nameEn) autoCopyList.push(`Name: ${nameEn}`);
-        if (dob) autoCopyList.push(`DOB: ${dob}`);
-        if (nid) autoCopyList.push(`NID: ${nid}`);
+        // শুধুমাত্র মূল তথ্য অটো-কপি করা (পিতা ও মাতার নাম অটো-কপি হবে না)
+        const autoCopyData = [];
+        if (nameBn) autoCopyData.push(`নাম: ${nameBn}`);
+        if (nameEn) autoCopyData.push(`Name: ${nameEn}`);
+        if (dob) autoCopyData.push(`Date of Birth: ${dob}`);
+        if (nid) autoCopyData.push(`NID: ${nid}`);
 
-        if (autoCopyList.length > 0) {
-            navigator.clipboard.writeText(autoCopyList.join('\n')).catch(() => {});
+        if (autoCopyData.length > 0) {
+            navigator.clipboard.writeText(autoCopyData.join('\n')).catch(() => {});
             statusMsg.style.color = "#34d399";
             statusMsg.innerText = "✅ মূল তথ্য অটো-কপি হয়েছে! পিতা-মাতার নাম কপি করতে নিচের Copy চাপুন।";
         } else {
             statusMsg.style.color = "#fbbf24";
-            statusMsg.innerText = "⚠️ কার্ডের লেখা আরেকটু জুম/ক্রপ করে আবার স্ক্যান চাপুন।";
+            statusMsg.innerText = "⚠️ লেখা অস্পষ্ট এসেছে, আলোতে পরিষ্কার ছবি তুলে আবার চেষ্টা করুন।";
         }
-    }
-
-    function cleanBn(str) {
-        return str.replace(/[^\u0980-\u09FF\s\.]/g, '').replace(/\s+/g, ' ').trim();
     }
 
     function syncTrans(bnId, enId) {
@@ -671,7 +635,6 @@
         document.getElementById(enId).value = transliterateBnToEn(val);
     }
 
-    // বাংলা থেকে ইংরেজি নাম অনুবাদক
     function transliterateBnToEn(text) {
         if (!text || !text.trim()) return "";
         const dict = {
@@ -713,7 +676,6 @@
         return res ? res.charAt(0).toUpperCase() + res.slice(1) : "";
     }
 
-    // ম্যানুয়াল কপি বাটন (পিতা-মাতার অনুবাদসহ যেকোনো বক্সের জন্য)
     function manualCopy(id, btn) {
         const val = document.getElementById(id).value.trim();
         if (!val) {
