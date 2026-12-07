@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Image to Text Converter (OCR)</title>
+    <!-- Tesseract.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            background: #ffffff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            max-width: 600px;
+            width: 100%;
+            text-align: center;
+        }
+        h2 {
+            color: #333;
+            margin-bottom: 20px;
+        }
+        .controls {
+            margin-bottom: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            align-items: center;
+        }
+        input[type="file"], select, button {
+            padding: 10px 15px;
+            font-size: 16px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+            width: 100%;
+            max-width: 350px;
+        }
+        button {
+            background-color: #007bff;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.3s;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        button:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+        }
+        #preview {
+            max-width: 100%;
+            max-height: 250px;
+            margin-top: 15px;
+            border-radius: 8px;
+            display: none;
+            border: 1px solid #ddd;
+        }
+        #status {
+            margin: 15px 0;
+            font-weight: bold;
+            color: #555;
+        }
+        textarea {
+            width: 100%;
+            height: 180px;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+            font-size: 15px;
+            resize: vertical;
+            box-sizing: border-box;
+            margin-bottom: 10px;
+        }
+        .copy-btn {
+            background-color: #28a745;
+        }
+        .copy-btn:hover {
+            background-color: #218838;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>ছবি থেকে লেখা কপি করুন (OCR)</h2>
+    
+    <div class="controls">
+        <!-- ভাষা নির্বাচন -->
+        <select id="language">
+            <option value="eng">English (ইংরেজি)</option>
+            <option value="ben">Bengali (বাংলা)</option>
+            <option value="eng+ben">English + Bengali (উভয়)</option>
+        </select>
+
+        <!-- ছবি আপলোড বা ক্যামেরা দিয়ে স্ক্যান -->
+        <input type="file" id="imageInput" accept="image/*" capture="environment">
+        
+        <button id="extractBtn" onclick="extractText()">টেক্সট বের করুন</button>
+    </div>
+
+    <!-- ছবির প্রিভিউ -->
+    <img id="preview" alt="Uploaded Image">
+
+    <!-- প্রোগ্রেস স্ট্যাটাস -->
+    <div id="status"></div>
+
+    <!-- আউটপুট টেক্সট বক্স -->
+    <textarea id="outputText" placeholder="ছবির লেখা এখানে দেখা যাবে..."></textarea>
+    
+    <button class="copy-btn" onclick="copyText()">টেক্সট কপি করুন</button>
+</div>
+
+<script>
+    const imageInput = document.getElementById('imageInput');
+    const preview = document.getElementById('preview');
+    const statusText = document.getElementById('status');
+    const outputText = document.getElementById('outputText');
+    const extractBtn = document.getElementById('extractBtn');
+
+    // ছবি সিলেক্ট করলে প্রিভিউ দেখানো
+    imageInput.addEventListener('change', function() {
+        const file = this.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                preview.src = e.target.result;
+                preview.style.display = 'inline-block';
+            }
+            reader.readAsDataURL(file);
+        }
+    });
+
+    // ছবি থেকে লেখা বের করার ফাংশন
+    async function extractText() {
+        const file = imageInput.files[0];
+        if (!file) {
+            alert("দয়া করে আগে একটি ছবি সিলেক্ট করুন বা তুলুন!");
+            return;
+        }
+
+        const lang = document.getElementById('language').value;
+        extractBtn.disabled = true;
+        outputText.value = "";
+        statusText.innerText = "প্রসেসিং শুরু হচ্ছে... প্রথমবার একটু সময় লাগতে পারে।";
+
+        try {
+            const worker = await Tesseract.createWorker(lang, 1, {
+                logger: m => {
+                    if (m.status === 'recognizing text') {
+                        statusText.innerText = `স্ক্যান হচ্ছে: ${Math.round(m.progress * 100)}%`;
+                    } else {
+                        statusText.innerText = `অপেক্ষা করুন (${m.status})...`;
+                    }
+                }
+            });
+
+            const ret = await worker.recognize(file);
+            outputText.value = ret.data.text;
+            statusText.innerText = "সম্পন্ন হয়েছে!";
+            await worker.terminate();
+        } catch (error) {
+            console.error(error);
+            statusText.innerText = "দুঃখিত, কোনো সমস্যা হয়েছে। আবার চেষ্টা করুন।";
+        } finally {
+            extractBtn.disabled = false;
+        }
+    }
+
+    // লেখা কপি করার ফাংশন
+    function copyText() {
+        if (!outputText.value) {
+            alert("কপি করার মতো কোনো টেক্সট নেই!");
+            return;
+        }
+        outputText.select();
+        navigator.clipboard.writeText(outputText.value);
+        alert("টেক্সট কপি করা হয়েছে!");
+    }
+</script>
+
+</body>
+</html>
