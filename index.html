@@ -492,7 +492,6 @@
     const canvas = document.getElementById('canvas');
     let stream = null;
     let lastBase64 = null;
-    let lastMime = null;
 
     window.onload = () => {
         const saved = localStorage.getItem('gemini_nid_key');
@@ -539,6 +538,32 @@
         }
     }
 
+    // ছবিকে দ্রুত ও নির্ভুল স্ক্যানের জন্য ১০০০ পিক্সেলে অপ্টিমাইজ করা
+    function optimizeImageAndScan(dataUrl) {
+        const img = new Image();
+        img.onload = function() {
+            const maxDim = 1024;
+            let w = img.width;
+            let h = img.height;
+            if (w > maxDim || h > maxDim) {
+                if (w > h) {
+                    h = Math.round((h * maxDim) / w);
+                    w = maxDim;
+                } else {
+                    w = Math.round((w * maxDim) / h);
+                    h = maxDim;
+                }
+            }
+            canvas.width = w;
+            canvas.height = h;
+            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+            const compressedUrl = canvas.toDataURL('image/jpeg', 0.85);
+            lastBase64 = compressedUrl.split(',')[1];
+            extractNIDWithAI(lastBase64);
+        };
+        img.src = dataUrl;
+    }
+
     imageInput.addEventListener('change', function() {
         const file = this.files[0];
         if (file) {
@@ -548,9 +573,7 @@
                 preview.src = e.target.result;
                 preview.style.display = 'inline-block';
                 retryBtn.style.display = 'flex';
-                lastBase64 = e.target.result.split(',')[1];
-                lastMime = file.type;
-                extractNIDWithAI(lastBase64, lastMime);
+                optimizeImageAndScan(e.target.result);
             };
             reader.readAsDataURL(file);
         }
@@ -584,37 +607,39 @@
         canvas.width = video.videoWidth;
         canvas.height = video.videoHeight;
         canvas.getContext('2d').drawImage(video, 0, 0);
-        const dataUrl = canvas.toDataURL('image/jpeg', 0.92);
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.9);
         preview.src = dataUrl;
         preview.style.display = 'inline-block';
         retryBtn.style.display = 'flex';
         stopCamera();
-        lastBase64 = dataUrl.split(',')[1];
-        lastMime = 'image/jpeg';
-        extractNIDWithAI(lastBase64, lastMime);
+        optimizeImageAndScan(dataUrl);
     }
 
     function retryLastScan() {
-        if (lastBase64 && lastMime) {
-            extractNIDWithAI(lastBase64, lastMime);
+        if (lastBase64) {
+            extractNIDWithAI(lastBase64);
         }
     }
 
-    // এক মডেল ব্যস্ত থাকলে অটোমেটিক পরের মডেলে সুইচ করার ফাংশন
-    async function callGeminiWithFallback(apiKey, prompt, base64Data, mimeType) {
-        const models = [
-            "gemini-3.5-flash-lite",
-            "gemini-3.5-flash",
-            "gemini-2.5-flash-lite"
+    const wait = (ms) => new Promise(res => setTimeout(res, ms));
+
+    // শুধুমাত্র চালু মডেলগুলোতে স্মার্ট অটো-রিট্রাই সিস্টেম
+    async function callGeminiSmartRetry(apiKey, prompt, base64Data) {
+        const attempts = [
+            { model: "gemini-3.5-flash-lite", delay: 0 },
+            { model: "gemini-3.5-flash-lite", delay: 2500 },
+            { model: "gemini-3.5-flash", delay: 2000 },
+            { model: "gemini-3.5-flash-lite", delay: 3000 }
         ];
 
-        let lastError = "সার্ভার ব্যস্ত আছে।";
+        let lastError = "সার্ভার সাময়িকভাবে ব্যস্ত আছে।";
 
-        for (let i = 0; i < models.length; i++) {
-            const model = models[i];
-            if (i > 0) {
+        for (let i = 0; i < attempts.length; i++) {
+            const { model, delay } = attempts[i];
+            if (delay > 0) {
                 statusMsg.style.color = "#fbbf24";
-                statusMsg.innerText = `⏳ সার্ভার ব্যস্ত, বিকল্প AI মডেলে (${model}) চেষ্টা করা হচ্ছে...`;
+                statusMsg.innerText = `⏳ সার্ভার ব্যস্ত, স্বয়ংক্রিয়ভাবে আবার চেষ্টা করা হচ্ছে (${i + 1}/${attempts.length})...`;
+                await wait(delay);
             }
 
             try {
@@ -625,7 +650,7 @@
                         contents: [{
                             parts: [
                                 { text: prompt },
-                                { inline_data: { mime_type: mimeType, data: base64Data } }
+                                { inline_data: { mime_type: "image/jpeg", data: base64Data } }
                             ]
                         }],
                         generationConfig: {
@@ -638,7 +663,7 @@
                 if (!result.error && result.candidates && result.candidates[0]) {
                     return result.candidates[0].content.parts[0].text;
                 }
-                lastError = result.error ? result.error.message : "Unknown error";
+                lastError = result.error ? result.error.message : "Server busy";
             } catch (err) {
                 lastError = err.message;
             }
@@ -646,7 +671,7 @@
         throw new Error(lastError);
     }
 
-    async function extractNIDWithAI(base64Data, mimeType) {
+    async function extractNIDWithAI(base64Data) {
         const apiKey = localStorage.getItem('gemini_nid_key') || apiKeyInput.value.trim();
         if (!apiKey) {
             alert("আগে ওপরে আপনার Gemini API Key পেস্ট করে Save বাটনে ক্লিক করুন!");
@@ -659,7 +684,7 @@
         });
 
         statusMsg.style.color = "#60a5fa";
-        statusMsg.innerText = "⚡ AI দিয়ে NID কার্ড স্ক্যান হচ্ছে... ২-৩ সেকেন্ড অপেক্ষা করুন";
+        statusMsg.innerText = "⚡ AI দিয়ে NID কার্ড স্ক্যান হচ্ছে... অপেক্ষা করুন";
 
         const prompt = `Analyze this Bangladesh National ID (NID) card image (front side, back side, or both) and extract all available details accurately.
         Also transliterate the Father's Name and Mother's Name from Bengali to standard Bangladeshi English spelling (e.g., মোক্তার আহমদ -> Moktar Ahmad, ফরিদা বেগম -> Farida Begum).
@@ -678,7 +703,7 @@
         }`;
 
         try {
-            const rawJson = await callGeminiWithFallback(apiKey, prompt, base64Data, mimeType);
+            const rawJson = await callGeminiSmartRetry(apiKey, prompt, base64Data);
             const data = JSON.parse(rawJson);
 
             document.getElementById('nameBn').value = data.name_bn || "";
@@ -698,7 +723,7 @@
         } catch (error) {
             console.error(error);
             statusMsg.style.color = "#f87171";
-            statusMsg.innerText = "❌ সমস্যা হয়েছে: " + error.message + " (উপরের 'আবার স্ক্যান করুন' বাটনে চাপুন)";
+            statusMsg.innerText = "❌ সার্ভার এখন খুব ব্যস্ত আছে। ২-৩ সেকেন্ড পর উপরের 'আবার স্ক্যান করুন' বাটনে চাপুন।";
         }
     }
 
